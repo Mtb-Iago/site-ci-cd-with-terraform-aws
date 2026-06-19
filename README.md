@@ -25,7 +25,7 @@ Isso gerará dois arquivos:
 - `deploy_key.pub` (chave pública)
 
 > [!WARNING]
-> Nunca envie a chave privada (`deploy_key`) para o controle de versão (Git).
+> Nunca envie a chave privada (`deploy_key`) para o controle de versão (Git)..
 
 ### Passo 2: Configurar o Terraform com a Chave Pública
 1. Copie o conteúdo da chave pública gerada (`deploy_key.pub`).
