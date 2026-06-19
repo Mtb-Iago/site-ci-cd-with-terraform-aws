@@ -1,0 +1,47 @@
+name: Deploy Website to EC2
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'site-ci-cd/**'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Copy Website files to Temporary Directory
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOSTS }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          source: "site-ci-cd/index.html"
+          target: "/tmp"
+          strip_components: 1
+
+      - name: Move Website to Nginx Directory
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOSTS }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          port: 22
+          script: |
+            sudo mv /tmp/index.html /usr/share/nginx/html/index.html
+            sudo chmod 644 /usr/share/nginx/html/index.html
+            # Ajusta permissões caso o nginx rode sob usuário nginx ou apache
+            if id "nginx" &>/dev/null; then
+              sudo chown nginx:nginx /usr/share/nginx/html/index.html
+            elif id "apache" &>/dev/null; then
+              sudo chown apache:apache /usr/share/nginx/html/index.html
+            fi
+            # Opcional: recarrega o Nginx para garantir
+            sudo systemctl reload nginx
