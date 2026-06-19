@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - 'site-ci-cd/**'
   workflow_dispatch:
 
 jobs:
@@ -23,9 +21,9 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: 22
-          source: "site-ci-cd/index.html"
+          source: "index.html"
           target: "/tmp"
-          strip_components: 1
+          strip_components: 0
 
       - name: Move Website to Nginx Directory
         uses: appleboy/ssh-action@v1.0.3
