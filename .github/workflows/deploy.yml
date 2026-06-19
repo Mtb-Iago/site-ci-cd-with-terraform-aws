@@ -21,8 +21,8 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           port: 22
-          source: "index.html"
-          target: "/tmp"
+          source: "**,!.git/**,!.github/**,!README.md,!deploy_key*"
+          target: "/tmp/site-deploy"
           strip_components: 0
 
       - name: Move Website to Nginx Directory
@@ -33,13 +33,24 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           port: 22
           script: |
-            sudo mv /tmp/index.html /usr/share/nginx/html/index.html
-            sudo chmod 644 /usr/share/nginx/html/index.html
-            # Ajusta permissões caso o nginx rode sob usuário nginx ou apache
+            # Garante que o diretório de destino exista
+            sudo mkdir -p /usr/share/nginx/html
+            
+            # Copia todo o conteúdo transferido para o Nginx
+            sudo cp -r /tmp/site-deploy/* /usr/share/nginx/html/
+            
+            # Limpa o diretório temporário
+            sudo rm -rf /tmp/site-deploy
+            
+            # Garante permissões adequadas de leitura para os arquivos
+            sudo chmod -R 755 /usr/share/nginx/html
+            
+            # Ajusta o proprietário dos arquivos
             if id "nginx" &>/dev/null; then
-              sudo chown nginx:nginx /usr/share/nginx/html/index.html
+              sudo chown -R nginx:nginx /usr/share/nginx/html
             elif id "apache" &>/dev/null; then
-              sudo chown apache:apache /usr/share/nginx/html/index.html
+              sudo chown -R apache:apache /usr/share/nginx/html
             fi
-            # Opcional: recarrega o Nginx para garantir
+            
+            # Recarrega o Nginx para aplicar as alterações
             sudo systemctl reload nginx
